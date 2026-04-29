@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shop — Glossary Organic Grocery</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Browse all organic grocery products: fruits, vegetables, meat, dairy, snacks, beverages and daily essentials.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥬%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="page-head">
+  <div class="container">
+    <h1>Shop All Products</h1>
+    <div class="crumbs"><a href="index.html">Home</a> / Shop</div>
+  </div>
+</section>
+
+<main class="container">
+  <div class="shop-grid">
+    <aside class="filters">
+      <h4>Categories</h4>
+      <div class="filter-group" id="cat-filters"></div>
+
+      <h4>Price Range (₹)</h4>
+      <div class="filter-group">
+        <input type="range" id="price" min="0" max="1500" value="1500" step="10">
+        <div class="range-lbl"><span>₹0</span><span id="price-lbl">₹1500</span></div>
+      </div>
+
+      <h4>Customer Rating</h4>
+      <div class="filter-group">
+        <label><input type="radio" name="rating" value="0" checked> All Ratings</label>
+        <label><input type="radio" name="rating" value="4.5"> 4.5 &amp; up</label>
+        <label><input type="radio" name="rating" value="4"> 4.0 &amp; up</label>
+        <label><input type="radio" name="rating" value="3.5"> 3.5 &amp; up</label>
+      </div>
+    </aside>
+
+    <div>
+      <div class="shop-bar">
+        <div class="count" id="count">Showing all products</div>
+        <select id="sort">
+          <option value="default">Sort: Default</option>
+          <option value="lh">Price: Low to High</option>
+          <option value="hl">Price: High to Low</option>
+          <option value="rate">Top Rated</option>
+        </select>
+      </div>
+      <div class="products shop-products" id="grid"></div>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/partials.js"></script>
+<script>
+  const state={cats:new Set(),price:1500,rating:0,sort:'default'};
+  const allCats=[...new Set(PRODUCTS.map(p=>p.cat))];
+  document.getElementById('cat-filters').innerHTML=allCats.map(c=>
+    `<label><input type="checkbox" value="${c}"> ${c}</label>`).join('');
+
+  document.querySelectorAll('#cat-filters input').forEach(i=>i.addEventListener('change',e=>{
+    e.target.checked?state.cats.add(e.target.value):state.cats.delete(e.target.value);render();
+  }));
+  const price=document.getElementById('price');
+  price.addEventListener('input',()=>{state.price=+price.value;document.getElementById('price-lbl').textContent='₹'+price.value;render();});
+  document.querySelectorAll('input[name=rating]').forEach(i=>i.addEventListener('change',e=>{state.rating=+e.target.value;render();}));
+  document.getElementById('sort').addEventListener('change',e=>{state.sort=e.target.value;render();});
+
+  function render(){
+    let list=PRODUCTS.filter(p=>
+      (state.cats.size===0||state.cats.has(p.cat)) &&
+      p.price<=state.price &&
+      p.rating>=state.rating
+    );
+    if(state.sort==='lh')list.sort((a,b)=>a.price-b.price);
+    if(state.sort==='hl')list.sort((a,b)=>b.price-a.price);
+    if(state.sort==='rate')list.sort((a,b)=>b.rating-a.rating);
+    document.getElementById('grid').innerHTML=list.length?list.map(productCard).join(''):'<p style="padding:40px;text-align:center;color:var(--muted)">No products match your filters.</p>';
+    document.getElementById('count').textContent=`Showing ${list.length} of ${PRODUCTS.length} products`;
+  }
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product — Glossary</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥬%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="page-head">
+  <div class="container">
+    <h1 id="ph-title">Product Detail</h1>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <span id="ph-name">Product</span></div>
+  </div>
+</section>
+
+<main class="container">
+  <div id="pd"></div>
+
+  <section class="section">
+    <div class="section-title"><h2><small>You May Also Like</small>Related Products</h2></div>
+    <div class="products" id="related"></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/partials.js"></script>
+<script>
+  const id=new URLSearchParams(location.search).get('id')||PRODUCTS[0].id;
+  const p=PRODUCTS.find(x=>x.id===id)||PRODUCTS[0];
+  document.getElementById('ph-title').textContent=p.name;
+  document.getElementById('ph-name').textContent=p.name;
+  document.title=p.name+' — Glossary';
+
+  document.getElementById('pd').innerHTML=`
+    <div class="pd">
+      <div class="pd-img"><img src="${p.img}" alt="${p.name}"></div>
+      <div class="pd-info">
+        <div style="color:var(--green);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px">${p.cat}</div>
+        <h1>${p.name}</h1>
+        <div class="stars">${renderStars(p.rating)}</div>
+        <div class="price">₹${p.price} <small>₹${p.old}</small></div>
+        <p class="desc">${p.desc}</p>
+        <div class="qty">
+          <button onclick="chg(-1)">−</button>
+          <input type="number" id="qty" value="1" min="1">
+          <button onclick="chg(1)">+</button>
+        </div>
+        <div class="pd-actions">
+          <button class="btn-primary" onclick="Cart.add('${p.id}',+document.getElementById('qty').value)"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
+          <a class="btn-outline" href="cart.html"><i class="fa-regular fa-heart"></i> View Cart</a>
+        </div>
+        <div class="pd-meta">
+          <div><b>Category:</b> ${p.cat}</div>
+          <div><b>SKU:</b> GLS-${p.id.toUpperCase()}</div>
+          <div><b>Availability:</b> <span style="color:var(--green);font-weight:600">In Stock</span></div>
+        </div>
+      </div>
+    </div>`;
+
+  function chg(d){const i=document.getElementById('qty');i.value=Math.max(1,(+i.value||1)+d);}
+  window.chg=chg;
+
+  document.getElementById('related').innerHTML=
+    PRODUCTS.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,4).map(productCard).join('');
+</script>
+</body>
+</html>
